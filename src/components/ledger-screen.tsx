@@ -18,6 +18,7 @@ import {
   ledgerToXlsx,
   ledgerTypeLabel,
 } from "@/lib/ledger-sheet";
+import { isCloudConfigured } from "@/lib/cloud-config";
 import { formatUgx } from "@/lib/money";
 import { useStaff } from "@/lib/use-people";
 import { useLedger } from "@/lib/use-ledger";
@@ -211,7 +212,7 @@ export function LedgerScreen() {
         title="Remove this record?"
         body={
           deleting
-            ? `${deleting.description} (${formatUgx(deleting.amount)}) will be deleted from this phone.`
+            ? `${deleting.description} (${formatUgx(deleting.amount)}) will be removed from this phone${isCloudConfigured() ? " and from your cloud backup" : ""}.`
             : "This deletes it from this phone."
         }
         confirmLabel="Remove"
@@ -307,6 +308,9 @@ function LedgerTable({
                 <td className="border border-border px-3 py-2 whitespace-nowrap">{ledgerTypeLabel(entry.type)}</td>
                 <td className="border border-border px-3 py-2">
                   <span className="font-semibold">{entry.description}</span>
+                  {entry.unitPrice ? (
+                    <span className="mt-1 block text-xs text-muted-foreground">Unit price {formatUgx(entry.unitPrice)}</span>
+                  ) : null}
                   {entry.isSample ? (
                     <Badge variant="sample" className="ml-2 align-middle">
                       Sample
